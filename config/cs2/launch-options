@@ -1,1 +1,1 @@
--fullscreen -w 1280 -h 1024 -freq 360 -high -novid -allow_third_party_software +exec autoexec.cfg
+-w 1280 -h 960 +cl_forcepreload 1 -allow_third_party_software +exec autoexec.cfg
