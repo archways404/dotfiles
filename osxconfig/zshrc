@@ -118,6 +118,7 @@ termhelp() {
  zsh-completions     Extra tab-completion definitions (git, docker, etc)
                      <tab>                  trigger completion menu
 
+ commands            List your own commands (db, socx, socit-sync, ...)
  termhelp            You're looking at it. Run this any time.
 ────────────────────────────────────────────────────────────
 EOF
@@ -129,3 +130,107 @@ export EDITOR=nvim VISUAL=nvim
 
 # Added by the Postman CLI installer
 export PATH="$HOME/.local/bin:$PATH"
+
+# SOCIT: one-way sync to the private GitHub repository.
+# socit-sync pushes committed changes; socit-sync --dry-run previews them.
+socit-sync() {
+  if [[ "${1:-}" == "--dry-run" ]]; then
+    shift
+    command python3 "$HOME/Documents/sync-socit.py" "$@"
+  else
+    command python3 "$HOME/Documents/sync-socit.py" --push "$@"
+  fi
+}
+alias db='~/.local/bin/partner-db'
+alias exportjira='launchctl kickstart gui/$(id -u)/com.philip.jira-export && echo "Jira export started, result in ~/jira-export/export.log"'
+
+# >>> SOCx zsh completion >>>
+if ! (( $+functions[compdef] )); then
+    autoload -Uz compinit && compinit
+fi
+_socx_completion() {
+    local -a previous candidates
+    if (( CURRENT > 2 )); then
+        previous=("${(@)words[2,CURRENT-1]}")
+    fi
+    candidates=("${(@f)$(command socx __complete "--prefix=$PREFIX" "${previous[@]}")}")
+    compadd -- "${candidates[@]}"
+}
+compdef _socx_completion socx
+# <<< SOCx zsh completion <<<
+
+# ============================================================
+#  Your own commands — run `commands` any time to see this
+#  (add a line here when you add a function or alias above)
+# ============================================================
+commands() {
+  cat <<'EOF'
+────────────────────────────────────────────────────────────
+ Your commands
+────────────────────────────────────────────────────────────
+
+ repo                Jump to ~/REPO
+ dl                  Jump to ~/Downloads
+
+ db                  Read-only SQL against production tbone, via
+                     your Partner session (alias for partner-db)
+                     db                    interactive prompt, end with ;
+                     db 'SELECT ...'       run one query
+                     db -f query.sql       run the query in a file
+                     db -p                 run the query on the clipboard
+                     db --md / --json      Markdown or JSON output
+                     db --check / --login  check or renew the session
+
+ socx                SOC tools for Telavox Partner (tab-completes)
+                     socx int              pick a command from a menu
+                     socx db               read-only SQL against tbone
+                     socx auth             check or renew the Partner session
+                     socx update           update SOCx and its skills
+                     socx doctor           diagnose Partner/GitHub/skills
+                     socx <cmd> --help     help for any command
+
+ socit-sync          Push committed SOCIT changes to the private
+                     GitHub repo (~/Documents/sync-socit.py)
+                     socit-sync --dry-run  preview what would be pushed
+
+ exportjira          Start the weekly Jira export now (normally runs
+                     Fridays 16:00). Log: ~/jira-export/export.log
+
+ plotter             Open your Jira workload dashboard in the browser
+                     (http://127.0.0.1:8743, built from the Jira export)
+                     plotter --no-browser  start it without opening a tab
+                     plotter --port N      use another port
+                     plotter --file F      use another jira-master.json
+
+ tvx                 TVX Scripts: Partner lookup, calls, queues, SQL
+                     tvx tui               interactive menu
+                     tvx lookup <number>   who owns a number
+                     tvx calls / queue     call history / queue members
+                     tvx db "SELECT ..."   read-only SQL against tbone
+                     tvx doctor            check the setup
+
+ partner             Read-only Partner searches (same as in tvx)
+                     partner search <x>    by phone, name, company or email
+                     partner calls ...     call history and Simlog IDs
+                     partner queue ...     queue members and login status
+
+ partner-auth        The daily Partner session all TVX scripts share
+                     partner-auth check    is the session still valid?
+                     partner-auth login    log in again
+                     partner-auth logout   drop the session
+
+ partner-cookie-sync Copy your Partner browser session to Keychain
+                     partner-cookie-sync status    is it installed/running?
+                     partner-cookie-sync once      sync once now
+                     partner-cookie-sync install   run it in the background
+
+ kubectl-shell       Debug shell into a Kubernetes pod
+                     kubectl shell my-pod
+                     kubectl shell -n foo -c bar my-pod
+
+ termhelp           Cheat sheet for the terminal tools
+                     (fzf, zoxide, mise, starship, ...)
+ commands            You're looking at it.
+────────────────────────────────────────────────────────────
+EOF
+}
