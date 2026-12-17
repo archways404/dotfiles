@@ -17,8 +17,8 @@ if not errorlevel 1 (
     exit /b 1
 )
 
-echo Switching to 1280x1024 at 360 Hz...
-"%QRES%" /x:1280 /y:1024 /r:360
+echo Switching to 1350x1080 at 360 Hz...
+"%QRES%" /x:1350 /y:1080 /r:360
 if errorlevel 1 goto :switch_failed
 
 echo Launching CS2 through Steam...
