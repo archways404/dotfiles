@@ -21,6 +21,8 @@ echo Switching to 1280x960 at 360 Hz...
 "%QRES%" /x:1280 /y:960 /r:360
 if errorlevel 1 goto :switch_failed
 
+set "PREVIOUS_PLAN="
+for /f "tokens=4" %%G in ('powercfg /getactivescheme') do set "PREVIOUS_PLAN=%%G"
 echo Launching CS2 through Steam...
 start "" "steam://rungameid/730"
 
@@ -35,12 +37,23 @@ if !WAITED! GEQ 180 goto :launch_timeout
 goto :wait_for_start
 
 :wait_for_exit
+rem Let Steam and Process Lasso finish applying their launch settings.
+timeout /t 5 /nobreak >nul
+powershell.exe -NoProfile -NonInteractive -Command "$ErrorActionPreference='Stop'; $p=Get-Process cs2; if ([Environment]::ProcessorCount -ne 16) { Write-Warning 'Skipping SMT profile: expected 16 logical CPUs'; exit 1 }; $p.ProcessorAffinity=[IntPtr]0x5558; $p.Refresh(); if ($p.ProcessorAffinity.ToInt64() -ne 0x5558) { exit 1 }; Write-Host 'CS2 affinity 0x5558'; Get-Process -Name Elgato.WaveLink -ErrorAction SilentlyContinue | ForEach-Object { $_.ProcessorAffinity=[IntPtr]1 }; exit 0"
+if errorlevel 1 echo Could not fully apply gaming affinity.
+if defined PREVIOUS_PLAN powercfg /setactive SCHEME_MIN
+powercfg /getactivescheme
 echo CS2 is running. Leave this window open for automatic restore.
 :exit_loop
 timeout /t 2 /nobreak >nul
 tasklist /FI "IMAGENAME eq cs2.exe" 2>NUL | find /I "cs2.exe" >NUL
 if not errorlevel 1 goto :exit_loop
 echo CS2 exited.
+rem Respect manual plan changes during play.
+if defined PREVIOUS_PLAN (
+    powercfg /getactivescheme | find /i "8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c" >nul
+    if not errorlevel 1 powercfg /setactive "!PREVIOUS_PLAN!"
+)
 goto :restore
 
 :launch_timeout
