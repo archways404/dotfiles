@@ -61,7 +61,7 @@
 		"cl_hud_telemetry_net_misdelivery_show"		"0"
 		"cl_hud_telemetry_net_quality_graph_show"		"0"
 		"cl_hud_telemetry_ping_poor"		"100"
-		"cl_hud_telemetry_ping_show"		"0"
+		"cl_hud_telemetry_ping_show"		"2"
 		"cl_hud_telemetry_serverrecvmargin_graph_show"		"0"
 		"cl_import_csgo_config"		"false"
 		"cl_interpolate_report"		"false"
@@ -376,6 +376,6 @@
 		"voice_webrtc_hpf"		"true"
 		"voice_webrtc_ns"		"true"
 		"voice_webrtc_ns_level"		"2"
-		"volume"		"1"
+		"volume"		"0.22"
 	}
 }
