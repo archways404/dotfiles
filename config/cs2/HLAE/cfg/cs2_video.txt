@@ -1,6 +1,6 @@
 "video.cfg"
 {
-	"setting.defaultres"		"1800"
+	"setting.defaultres"		"1920"
 	"setting.defaultresheight"		"1440"
 	"setting.refreshrate_numerator"		"0"
 	"setting.refreshrate_denominator"		"0"
